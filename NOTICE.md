@@ -7,17 +7,19 @@
 > Copyright 2017-2024 Adobe (http://www.adobe.com/).
 > Copyright Google Inc.
 
-上游 name 表未声明保留字体名；商标 `Noto` 未用于本衍生字体。本字体家族名为 **Zhensong Serif / 枕宋**。
+商标 `Noto` 未用于本衍生字体。家族名为 **Zhensong Serif / 枕宋**（SC 不带后缀，TC / JP 带地区后缀）。
 
-## 修改清单
+## 修改清单（1.1.0）
 
-1. **实例化**：从可变字体取 wght 400 / 500 / 700 三个原生母版值，输出静态 TTF（不做插值）。
-2. **垂直度量**：`hhea` 与 `OS/2` typo 值为 880 / -240 / 500，行高合计 1.62 em；`OS/2` version 4，`fsSelection` 置 bit 7（USE_TYPO_METRICS）。
-3. **标点**：保持上游全角宽度（1000），未做压缩。
-4. **改名**：家族名 `Zhensong Serif` / 中文名 `枕宋`；PostScript 名 `ZhenSongSC-Regular`、`ZhenSongSC-Medium`、`ZhenSongSC-Bold`。
-5. **移除可变表**：`fvar`、`gvar`、`avar`、`HVAR`、`MVAR`、`STAT` 均不保留。
+1. **实例化**：Regular 取 wght 400，Medium 取 600，Bold 取 780。Medium 与 Bold 各比上游母版重 100 / 80，这是为 480p 屏幕加的配重（grade），字距、码位、字宽不变。`usWeightClass` 仍写 500 / 700，因为样式名保留 Medium / Bold。
+2. **字形**：TC、JP 两份各自默认本地区字形（由上游 cmap 指向决定，不依赖 locl）。
+3. **垂直度量**：`hhea` 与 `OS/2` typo 为 880 / -240 / 500，行高 1.62 em；`OS/2` version 4，`fsSelection` 置 bit 7。
+4. **gasp 表**：全域 0x000A（灰度抗锯齿 + 对称平滑）。
+5. **标点**：保持上游全角宽度，未压缩。
+6. **改名**：`Zhensong Serif` / `Zhensong Serif TC` / `Zhensong Serif JP`；PostScript 名 `ZhenSongSC-Regular`、`ZhenSongTC-Bold` 等。
+7. **移除可变表**：`fvar`、`gvar`、`avar`、`HVAR`、`MVAR`、`STAT` 均不保留。
 
-没有改动字形轮廓，没有增删字符。
+没有改动字形结构，没有增删字符。
 
 ## 上游许可
 

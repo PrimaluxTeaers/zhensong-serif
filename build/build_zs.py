@@ -1,38 +1,39 @@
 #!/usr/bin/env python3
-"""Build Zhensong Serif static weights from Noto Serif CJK SC variable font.
+"""Build Zhensong Serif statics (SC / TC / JP) with a screen grade.
 
-Usage:
-    python build/build_zs.py
-
-Source file (not in this repo, download from googlefonts/noto-cjk releases):
-    src/NotoSerifSC-VF.ttf
-
-Steps:
-    1. Instantiate wght 400 / 500 / 700 (native master values, no interpolation).
-    2. Set vertical metrics: typo 880 / -240 / 500, i.e. 1.62 em line height.
-    3. Enable USE_TYPO_METRICS so Windows, macOS and Android agree.
-    4. Rename, drop variable tables, save.
-Full-width punctuation is left as upstream.
+Grade = extra weight on top of the canonical master, applied to keep hairlines
+alive at 480p. Regular stays at 400; Medium is struck at 600 and Bold at 780 so hairlines
+survive 480p. The canonical names stay Medium / Bold.
 """
-import os
-
+import os, sys
 from fontTools.ttLib import TTFont
 from fontTools.varLib.instancer import instantiateVariableFont
 
-SRC = "src/NotoSerifSC-VF.ttf"
-FAMILY = "Zhensong Serif"
-CN = "枕宋"
-WEIGHTS = [(400, "Regular"), (500, "Medium"), (700, "Bold")]
+SRC = {
+    "SC": ("src/NotoSerifSC-VF.ttf", "Zhensong Serif", "枕宋"),
+    "TC": ("src/NotoSerifTC-VF.ttf", "Zhensong Serif TC", "枕宋 TC"),
+    "JP": ("src/NotoSerifJP-VF.ttf", "Zhensong Serif JP", "枕宋 JP"),
+}
+# (canonical weight, style, grade)
+WEIGHTS = [(400, "Regular", 0), (500, "Medium", 100), (700, "Bold", 80)]
 
-NOTICE = ("Copyright 2017-2024 Adobe (http://www.adobe.com/); copyright Google Inc. "
+NOTICE = {
+    "SC": "Copyright 2017-2024 Adobe (http://www.adobe.com/); copyright Google Inc. "
           "Derivative of Noto Serif CJK SC, renamed to Zhensong Serif, modified "
-          "(vertical metrics). Distributed under SIL OFL 1.1. The trademark 'Noto' is "
-          "not used.")
-
+          "(vertical metrics, screen grade on Medium and Bold, gasp table). "
+          "Distributed under SIL OFL 1.1. The trademark 'Noto' is not used.",
+    "TC": "Copyright 2017-2024 Adobe (http://www.adobe.com/); copyright Google Inc. "
+          "Derivative of Noto Serif CJK TC, renamed to Zhensong Serif TC, modified "
+          "(vertical metrics, screen grade on Medium and Bold, gasp table). "
+          "Distributed under SIL OFL 1.1. The trademark 'Noto' is not used.",
+    "JP": "Copyright 2017-2024 Adobe (http://www.adobe.com/); copyright Google Inc. "
+          "Derivative of Noto Serif CJK JP, renamed to Zhensong Serif JP, modified "
+          "(vertical metrics, screen grade on Medium and Bold, gasp table). "
+          "Distributed under SIL OFL 1.1. The trademark 'Noto' is not used.",
+}
 LICENSE = ("This Font Software is licensed under the SIL Open Font License, Version 1.1. "
-           "This Font Software is distributed on an \"AS IS\" BASIS, WITHOUT WARRANTIES OR "
-           "CONDITIONS OF ANY KIND, either express or implied. Derivative work; distributed "
-           "under OFL 1.1 only.")
+           "Distributed on an \"AS IS\" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND. "
+           "Derivative work; distributed under OFL 1.1 only.")
 
 
 def set_metrics(font, asc=880, desc=-240, gap=500):
@@ -45,34 +46,49 @@ def set_metrics(font, asc=880, desc=-240, gap=500):
     os2.achVendID = "NONE"
 
 
-def build(weight, style):
-    font = TTFont(SRC)
-    font = instantiateVariableFont(font, {"wght": float(weight)})
+def set_gasp(font):
+    from fontTools.ttLib import newTable
+    gasp = newTable("gasp")
+    gasp.version = 1
+    gasp.gaspRange = {0xFFFF: 0x000A}
+    font["gasp"] = gasp   # grayscale AA + symmetric smoothing everywhere
+
+
+def build(script, canonical, style, grade):
+    path, family, cn = SRC[script]
+    font = TTFont(path)
+    if grade:
+        font = instantiateVariableFont(font, {"wght": float(canonical + grade)})
+    else:
+        font = instantiateVariableFont(font, {"wght": float(canonical)})
     set_metrics(font)
-    ps = f"ZhenSongSC-{style}"
-    for nid, val in ((1, FAMILY), (2, style), (3, f"{FAMILY};{style};v1.000"),
-                     (4, f"{FAMILY} {style}"), (6, ps), (16, FAMILY), (17, style)):
+    set_gasp(font)
+    ps = f"ZhenSong{script}-{style}"
+    for nid, val in ((1, family), (2, style), (3, f"{family};{style};v1.100"),
+                     (4, f"{family} {style}"), (6, ps), (16, family), (17, style)):
         font["name"].setName(val, nid, 3, 1, 0x409)
         if nid in (1, 4, 16):
-            font["name"].setName(CN if nid != 4 else f"{CN} {style}", nid, 3, 1, 0x804)
-    font["name"].setName(NOTICE, 0, 3, 1, 0x409)
+            font["name"].setName(cn if nid != 4 else f"{cn} {style}", nid, 3, 1, 0x804)
+    font["name"].setName(NOTICE[script], 0, 3, 1, 0x409)
     font["name"].setName(LICENSE, 13, 3, 1, 0x409)
     font["name"].setName("https://openfontlicense.org", 14, 3, 1, 0x409)
     font["name"].setName(ps, 8, 3, 1, 0x409)
-    font["OS/2"].usWeightClass = weight
+    font["OS/2"].usWeightClass = canonical
     font["head"].macStyle = 1 if style == "Bold" else 0
     sel = font["OS/2"].fsSelection & ~0x41
     font["OS/2"].fsSelection = sel | (0x20 if style == "Bold" else 0x40)
-    font["head"].fontRevision = 1.0
+    font["head"].fontRevision = 1.1
     for tag in ("fvar", "gvar", "avar", "HVAR", "MVAR", "STAT", "cvar"):
         if tag in font:
             del font[tag]
     os.makedirs("fonts", exist_ok=True)
-    out = f"fonts/ZhenSong-SC-{style}.ttf"
+    out = f"fonts/ZhenSong-{script}-{style}.ttf"
     font.save(out)
-    print(f"{out}  {os.path.getsize(out):,} B")
+    print(f"{out}  {os.path.getsize(out):,} B  (wght {canonical + grade})", flush=True)
 
 
 if __name__ == "__main__":
-    for weight, style in WEIGHTS:
-        build(weight, style)
+    targets = sys.argv[1:] or list(SRC)
+    for sc in targets:
+        for weight, style, grade in WEIGHTS:
+            build(sc, weight, style, grade)

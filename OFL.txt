@@ -3,16 +3,12 @@ Copyright Google Inc.
 Copyright 2026 Zhensong Serif Project (derivative modifications).
 
 Zhen Song (枕宋) is a derivative work of Noto Serif CJK,
-modified in the following ways: static weight instances and vertical metrics.
-The trademark 'Noto' is not used by this derivative.
+modified in the following ways: static weight instances, vertical metrics, gasp table,
+and a screen grade applied to Medium and Bold (struck at wght 600 / 780 while keeping
+the canonical style names). The trademark 'Noto' is not used by this derivative.
 
-This Font Software is licensed under the SIL Open Font License,
-Version 1.1.
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
 
-This license is copied below, and is also available with a FAQ at:
-http://scripts.sil.org/OFL
-
------------------------------------------------------------
 SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
 -----------------------------------------------------------
 
