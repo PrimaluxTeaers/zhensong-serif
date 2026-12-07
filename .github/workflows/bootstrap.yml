@@ -1,0 +1,61 @@
+name: bootstrap
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fetch assets
+        run: |
+          set -euo pipefail
+          fetch() { curl -fsSL --retry 4 --retry-delay 3 --retry-all-errors "$1" -o "$2"; test -s "$2"; }
+          mkdir -p build specimen dist
+          fetch https://aka.doubaocdn.com/s/hcbdqHT4Br README.md
+          fetch https://aka.doubaocdn.com/s/Koc5bVmTn2 NOTICE.md
+          fetch https://aka.doubaocdn.com/s/UUXPDemtwz CHANGELOG.md
+          fetch https://aka.doubaocdn.com/s/SmucOXIRTv OFL.txt
+          fetch https://aka.doubaocdn.com/s/7QHz2xj2pL build/build_zs.py
+          fetch https://aka.doubaocdn.com/s/GkDJqKSOG4 specimen/hero.png
+          fetch https://aka.doubaocdn.com/s/WUVBkUODnx specimen/weights.png
+          fetch https://aka.doubaocdn.com/s/TE9bU0ukUV specimen/visual-novel.png
+          fetch https://aka.doubaocdn.com/s/SXUqEjb5VQ specimen/sizes.png
+          fetch https://aka.doubaocdn.com/s/fm9xmMQ8EP dist/ZhenSong-SC-Regular.ttf
+          fetch https://aka.doubaocdn.com/s/O9UhCGLGMM dist/ZhenSong-SC-Medium.ttf
+          fetch https://aka.doubaocdn.com/s/4WDi2VsZ6k dist/ZhenSong-SC-Bold.ttf
+          fetch https://aka.doubaocdn.com/s/UkreEV1bZi dist/zhensong-sc.zip
+          cp OFL.txt dist/OFL.txt
+          ls -l dist
+
+      - name: Commit
+        run: |
+          git config user.name "Zhensong"
+          git config user.email "zhensong@users.noreply.github.com"
+          git add README.md NOTICE.md CHANGELOG.md OFL.txt build specimen
+          git commit -m "Add specimen, license, build script"
+          git push origin HEAD:main
+
+      - name: Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.0
+          name: Zhensong Serif 1.0.0
+          body: |
+            枕宋 1.0.0 · 简体骨架，三档静态字重（400 / 500 / 700）。
+
+            `zhensong-sc.zip` 为整包；三档单文件与 OFL 附在下方。
+
+            Zhensong Serif 1.0.0 · Simplified Chinese skeleton, three static weights.
+            Full pack as `zhensong-sc.zip`; individual weights below.
+            Licensed under SIL OFL 1.1.
+          files: |
+            dist/*.ttf
+            dist/*.zip
+            dist/OFL.txt
