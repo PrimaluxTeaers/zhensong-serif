@@ -10,13 +10,14 @@ permissions:
 jobs:
   publish:
     runs-on: ubuntu-latest
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
 
       - name: Fetch assets
         run: |
           set -euo pipefail
-          fetch() { wget -nv -c --tries=40 --timeout=90 --waitretry=15 --retry-connrefused -O "$2" "$1"; test -s "$2"; }
+          fetch() { for i in $(seq 1 25); do wget -nv -c --tries=2 --timeout=60 -O "$2" "$1" && [ -s "$2" ] && return 0; echo "retry $i: $1"; sleep 4; done; echo "FAILED $1"; return 1; }
           mkdir -p build specimen dist
           fetch https://aka.doubaocdn.com/s/UuMj58Amk6 README.md
           fetch https://aka.doubaocdn.com/s/XM9WsWtZwg NOTICE.md
