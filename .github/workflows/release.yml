@@ -30,9 +30,9 @@ jobs:
           fetch https://aka.doubaocdn.com/s/Hugq9h5R6r dist/ZhenSong-SC-Regular.ttf
           fetch https://aka.doubaocdn.com/s/UZgTdVeyYE dist/ZhenSong-SC-Medium.ttf
           fetch https://aka.doubaocdn.com/s/TtH6ZUScVj dist/ZhenSong-SC-Bold.ttf
-          fetch https://aka.doubaocdn.com/s/TljSZjVmOp dist/zhensong-sc.zip
-          fetch https://aka.doubaocdn.com/s/AVFtZ2mKq6 dist/zhensong-tc.zip
-          fetch https://aka.doubaocdn.com/s/asmjUxVJFb dist/zhensong-jp.zip
+          fetch https://aka.doubaocdn.com/s/b8etyDS6Cv dist/zhensong-sc.zip
+          fetch https://aka.doubaocdn.com/s/uVKk7CcvK8 dist/zhensong-tc.zip
+          fetch https://aka.doubaocdn.com/s/ustAE6R5tV dist/zhensong-jp.zip
           cp OFL.txt dist/OFL.txt
           ls -lh dist
 
@@ -41,8 +41,12 @@ jobs:
           git config user.name "Zhensong"
           git config user.email "zhensong@users.noreply.github.com"
           git add README.md NOTICE.md CHANGELOG.md OFL.txt build specimen
-          git commit -m "docs: 1.1.0 — TC/JP cuts, screen grade, sizes"
-          git push origin HEAD:main
+          if ! git diff --cached --quiet; then
+            git commit -m "docs: 1.1.0"
+            git push origin HEAD:main
+          else
+            echo "nothing to commit"
+          fi
 
       - name: Release 1.1.0
         uses: softprops/action-gh-release@v2
