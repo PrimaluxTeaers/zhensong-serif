@@ -8,6 +8,10 @@
 
 一本书读到第三百页，眼睛还肯不肯往下走，取决于四件事：行距、笔画对比、标点位置、栏宽。枕宋只做这四件事。
 
+## 名字
+
+枕是靠头的东西，宋是宋体。合起来：读久了能靠一靠的宋体。英文名走拼音 `Zhensong Serif`，图的是检索唯一；`A pillow song for long reading` 里 song 一半读作“宋”（sòng），一半是“歌”——所以是一首给长夜的摇篮曲，不是字体在唱。谐音只在汉语耳朵里成立，不懂中文的人读到的只是这句话本身。
+
 ## 改了什么
 
 **行距。** typo 880 / -240 / 500，行高 1.62 em。W3C《中文排版需求》给的范围是字号的 50%–100%，1.62 em 落在下沿，比字幕版的 1.12 松得多。长文里这一条比字形重要。
@@ -28,12 +32,12 @@
 
 ## 下载
 
-Releases：`zhensong-sc` 一个包，含三档字重与 OFL；单文件也单独挂在资产里。
+Releases：`zhensong-sc.zip` 一个整包，含三档字重与 OFL；三档单文件与 OFL 也单独挂在资产里。
 
 ## 字符覆盖
 
 | 文件 | 基本区汉字 | 扩展 A | 假名 | 拉丁 | 西里尔 | 总码位 |
-| --- | --- | --- | --- | --- | --- | --- |
+| --- | --- | --- | --- | --- | --- | --- | --- |
 | SC | 20,992 | 6,592 | 189 | 191 | 66 | 30,928 |
 
 简体骨架。繁体汉字、日文汉字、韩文谚文都不在这份文件里，需要时用 Noto Serif CJK 对应地区版。
@@ -70,6 +74,8 @@ SIL Open Font License 1.1。上游为 Noto Serif CJK（Adobe + Google），商�
 ## English
 
 **Zhensong Serif** is a text serif for long-form reading: ebooks, visual novels, long manuscripts. Three static weights, derived from Noto Serif CJK.
+
+**Name.** 枕 (zhěn) is a pillow, 宋 (sòng) is the Song serif. Together: a serif you can lean on after a long read. The Latin form is pinyin for uniqueness. In *A pillow song for long reading*, song reads both as a near-homophone of 宋 and as the English word — a lullaby for a long night, not a typeface trying to sing. The pun works only in Chinese ears; everyone else simply reads the sentence.
 
 Whether a reader stays with a book past page three hundred depends on four things: line spacing, stroke contrast, punctuation position, column width. This family only touches those four.
 
