@@ -1,0 +1,62 @@
+name: release-1.1
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fetch assets
+        run: |
+          set -euo pipefail
+          fetch() { curl -fsSL --retry 4 --retry-delay 3 --retry-all-errors "$1" -o "$2"; test -s "$2"; }
+          mkdir -p build specimen dist
+          fetch https://aka.doubaocdn.com/s/UuMj58Amk6 README.md
+          fetch https://aka.doubaocdn.com/s/XM9WsWtZwg NOTICE.md
+          fetch https://aka.doubaocdn.com/s/pyNFUMV5UC CHANGELOG.md
+          fetch https://aka.doubaocdn.com/s/PUYLo0fdeV OFL.txt
+          fetch https://aka.doubaocdn.com/s/FBM9JzL0XV build/build_zs.py
+          fetch https://aka.doubaocdn.com/s/EMVr2MCuhA specimen/weights.png
+          fetch https://aka.doubaocdn.com/s/xx19FNvj0M specimen/tc.png
+          fetch https://aka.doubaocdn.com/s/HfP32rs5V6 specimen/jp.png
+          fetch https://aka.doubaocdn.com/s/48CcD08FOO specimen/screen.png
+          fetch https://aka.doubaocdn.com/s/Hugq9h5R6r dist/ZhenSong-SC-Regular.ttf
+          fetch https://aka.doubaocdn.com/s/UZgTdVeyYE dist/ZhenSong-SC-Medium.ttf
+          fetch https://aka.doubaocdn.com/s/TtH6ZUScVj dist/ZhenSong-SC-Bold.ttf
+          fetch https://aka.doubaocdn.com/s/TljSZjVmOp dist/zhensong-sc.zip
+          fetch https://aka.doubaocdn.com/s/AVFtZ2mKq6 dist/zhensong-tc.zip
+          fetch https://aka.doubaocdn.com/s/asmjUxVJFb dist/zhensong-jp.zip
+          cp OFL.txt dist/OFL.txt
+          ls -lh dist
+
+      - name: Commit docs and specimens
+        run: |
+          git config user.name "Zhensong"
+          git config user.email "zhensong@users.noreply.github.com"
+          git add README.md NOTICE.md CHANGELOG.md OFL.txt build specimen
+          git commit -m "docs: 1.1.0 — TC/JP cuts, screen grade, sizes"
+          git push origin HEAD:main
+
+      - name: Release 1.1.0
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.1.0
+          name: Zhensong Serif 1.1.0
+          body: |
+            枕宋 1.1.0。新增繁中、日文两套字形；Medium 打在 600、Bold 打在 780，480p 下笔画不断；全部文件加 gasp。
+
+            整包：zhensong-sc.zip、zhensong-tc.zip、zhensong-jp.zip。简中三档另挂单文件，繁中、日文走整包。无韩文版。
+
+            Zhensong Serif 1.1.0. Adds TC and JP cuts; Medium is struck at 600 and Bold at 780 for 480p legibility; gasp table added everywhere.
+            Three zips; SC also as individual files. No Korean cut.
+          files: |
+            dist/*.ttf
+            dist/*.zip
+            dist/OFL.txt
