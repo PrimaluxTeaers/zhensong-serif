@@ -1,4 +1,4 @@
-name: release-1.1
+name: release-1.2
 
 on:
   push:
@@ -19,48 +19,46 @@ jobs:
           set -euo pipefail
           fetch() { for i in $(seq 1 25); do wget -nv -c --tries=2 --timeout=60 -O "$2" "$1" && [ -s "$2" ] && return 0; echo "retry $i: $1"; sleep 4; done; echo "FAILED $1"; return 1; }
           mkdir -p build specimen dist
-          fetch https://aka.doubaocdn.com/s/UuMj58Amk6 README.md
-          fetch https://aka.doubaocdn.com/s/XM9WsWtZwg NOTICE.md
-          fetch https://aka.doubaocdn.com/s/pyNFUMV5UC CHANGELOG.md
-          fetch https://aka.doubaocdn.com/s/PUYLo0fdeV OFL.txt
-          fetch https://aka.doubaocdn.com/s/FBM9JzL0XV build/build_zs.py
-          fetch https://aka.doubaocdn.com/s/EMVr2MCuhA specimen/weights.png
-          fetch https://aka.doubaocdn.com/s/xx19FNvj0M specimen/tc.png
-          fetch https://aka.doubaocdn.com/s/HfP32rs5V6 specimen/jp.png
-          fetch https://aka.doubaocdn.com/s/48CcD08FOO specimen/screen.png
-          fetch https://aka.doubaocdn.com/s/Hugq9h5R6r dist/ZhenSong-SC-Regular.ttf
-          fetch https://aka.doubaocdn.com/s/UZgTdVeyYE dist/ZhenSong-SC-Medium.ttf
-          fetch https://aka.doubaocdn.com/s/TtH6ZUScVj dist/ZhenSong-SC-Bold.ttf
-          fetch https://aka.doubaocdn.com/s/b8etyDS6Cv dist/zhensong-sc.zip
-          fetch https://aka.doubaocdn.com/s/uVKk7CcvK8 dist/zhensong-tc.zip
-          fetch https://aka.doubaocdn.com/s/ustAE6R5tV dist/zhensong-jp.zip
+          fetch https://aka.doubaocdn.com/s/0tZwAffahk README.md
+          fetch https://aka.doubaocdn.com/s/UCQ9TaCEDr NOTICE.md
+          fetch https://aka.doubaocdn.com/s/YAh22hw2ko CHANGELOG.md
+          fetch https://aka.doubaocdn.com/s/Rvh58gqVmO OFL.txt
+          fetch https://aka.doubaocdn.com/s/CsngwloFMb build/build_v12.py
+          fetch https://aka.doubaocdn.com/s/nSO3TBmRPN build/run_v12.py
+          fetch https://aka.doubaocdn.com/s/ZMusha3am9 dist/zhensong-sc.zip
+          fetch https://aka.doubaocdn.com/s/gP6MRCOgrV dist/zhensong-tc.zip
+          fetch https://aka.doubaocdn.com/s/6cFSgzetTu dist/zhensong-jp.zip
+          cd dist
+          for z in *.zip; do unzip -o -q "$z" -d .; done
+          cd ..
           cp OFL.txt dist/OFL.txt
           ls -lh dist
 
-      - name: Commit docs and specimens
+      - name: Commit docs and scripts
         run: |
           git config user.name "Zhensong"
           git config user.email "zhensong@users.noreply.github.com"
           git add README.md NOTICE.md CHANGELOG.md OFL.txt build specimen
           if ! git diff --cached --quiet; then
-            git commit -m "docs: 1.1.0"
+            git commit -m "docs: 1.2.0 [skip ci]"
             git push origin HEAD:main
           else
             echo "nothing to commit"
           fi
 
-      - name: Release 1.1.0
+      - name: Release 1.2.0
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.1.0
-          name: Zhensong Serif 1.1.0
+          tag_name: v1.2.0
+          name: Zhensong Serif 1.2.0
           body: |
-            枕宋 1.1.0。新增繁中、日文两套字形；Medium 打在 600、Bold 打在 780，480p 下笔画不断；全部文件加 gasp。
+            枕宋 1.2.0。
 
-            整包：zhensong-sc.zip、zhensong-tc.zip、zhensong-jp.zip。简中三档另挂单文件，繁中、日文走整包。无韩文版。
+            简体版换全量母版重出：码位 30,928 → 44,777，扩展 B 区 52 → 2,057 字。数字改为等宽（tabular），Regular 570 / Medium 590 / Bold 610 单位，时间码和表格不再跳位。全角标点是默认，halt 半角特性保留备用。
 
-            Zhensong Serif 1.1.0. Adds TC and JP cuts; Medium is struck at 600 and Bold at 780 for 480p legibility; gasp table added everywhere.
-            Three zips; SC also as individual files. No Korean cut.
+            整包：zhensong-sc.zip、zhensong-tc.zip、zhensong-jp.zip。简中三档另挂单文件。
+
+            Zhensong Serif 1.2.0. SC rebuilt from the full Noto Serif CJK SC master (44,777 codepoints, 2,057 Ext-B). Figures are now tabular; full-width punctuation stays default with the halt feature kept as opt-in.
           files: |
             dist/*.ttf
             dist/*.zip
