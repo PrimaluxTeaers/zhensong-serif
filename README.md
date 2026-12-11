@@ -12,6 +12,14 @@
 
 枕是靠头的东西，宋是宋体。合起来：读久了能靠一靠的宋体。英文名走拼音 `Zhensong Serif`，图的是检索唯一；`A pillow song for long reading` 里 song 一半读作“宋”（sòng），一半是“歌”——所以是一首给长夜的摇篮曲，不是字体在唱。谐音只在汉语耳朵里成立，不懂中文的人读到的只是这句话本身。
 
+## 1.2 改了什么
+
+**简体版换了全量母版。** 1.1 的 SC 是 Google Fonts 的裁剪版：30,928 码位，扩展 B 区 52 字。1.2 用 Noto Serif CJK SC 全量可变字体重出，44,777 码位、扩展 B 2,057 字、65,535 字形。繁中、日文本来就是全量，只更新数字与版本号。
+
+**数字改成等宽（tabular）。** 1.1 的数字是比例宽度，“1”窄、“0”宽，竖排时间码和小数点对不齐。1.2 把 0–9 统一到同一字宽、墨迹居中：Regular 570、Medium 590、Bold 610 单位（按该档最宽数字取整，不挤笔画）。正文几乎无感，表格、章节号、时间码不再跳位。
+
+**标点没有改默认。** 全角仍是全角，`halt` 特性原样保留：需要字幕式紧凑时由渲染器打开，`、。，「」（）` 从 224px 压到 112px。
+
 ## 1.1 改了什么
 
 **加了繁中和日文。** 三份文件各自默认本地区字形：同一个「骨」，简中是 117 点，繁中是 131 点，日文是 110 点。`Zhensong Serif TC` / `Zhensong Serif JP` 是独立家族名，装进系统后三份可以共存。没有韩文版。
@@ -46,13 +54,13 @@ Releases 里三个整包：`zhensong-sc.zip`、`zhensong-tc.zip`、`zhensong-jp.
 
 ## 字符覆盖
 
-| 文件 | 码位总数 | 基本区汉字 | 扩展 A | 假名 | 谚文 | 拉丁 | 西里尔 |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| SC | 30,928 | 20,992 | 6,592 | 189 | — | 336 | 66 |
-| TC | 44,777 | 20,992 | 6,592 | 189 | 11,172 | 336 | 66 |
-| JP | 44,777 | 20,992 | 6,592 | 189 | 11,172 | 336 | 66 |
+| 文件 | 码位总数 | 基本区汉字 | 扩展 A | 扩展 B | 假名 | 谚文 | 拉丁 | 西里尔 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| SC | 44,777 | 20,992 | 6,592 | 2,057 | 189 | 11,172 | 244 | 66 |
+| TC | 44,777 | 20,992 | 6,592 | 2,057 | 189 | 11,172 | 244 | 66 |
+| JP | 44,777 | 20,992 | 6,592 | 2,057 | 189 | 11,172 | 244 | 66 |
 
-繁中、日文两份按 CJK 全字符集出，码位都收，差别只在本地区默认字形。没有独立韩文版，但韩文码位在 TC / JP 里能排出来。
+三份都按 CJK 全字符集出，码位都收，差别只在本地区默认字形。SC 覆盖 GB18030 实现级别 2 全量，扩展 B 区两千字；扩展 C 以后 Noto 自身也不全，别拿它排生僻到那个程度的文献。没有独立韩文版，但韩文码位能排出来。
 
 ## 安装
 
@@ -66,10 +74,10 @@ cp ZhenSong-*.ttf ~/.local/share/fonts/ && fc-cache -f
 
 ```bash
 pip install fonttools
-python build/build_zs.py SC    # SC / TC / JP
+python build/run_v12.py serif SC    # SC / TC / JP
 ```
 
-从 Noto Serif CJK 可变字体实例化，Regular 取 400，Medium 取 600，Bold 取 780，然后烘垂直度量与 gasp。
+从 Noto Serif CJK 可变字体实例化，Regular 取 400，Medium 取 600，Bold 取 780；SC 用全量 60 MB 母版。然后做数字等宽、烘垂直度量与 gasp。
 
 ## 许可
 
@@ -82,15 +90,6 @@ SIL Open Font License 1.1。上游为 Noto Serif CJK（Adobe + Google），商�
 **Zhensong Serif** is a text serif for long-form reading and low-resolution screens: Simplified Chinese, Traditional Chinese and Japanese cuts, three static weights, derived from Noto Serif CJK.
 
 **Name.** 枕 is a pillow, 宋 is the Song serif. Together: a serif you can lean on after a long read. *A pillow song for long reading* uses song as both a near-homophone of 宋 and the English word.
-
-**What 1.1 changed.** TC and JP cuts were added, each defaulting to its own regional glyphs — the same 骨 is a 117-point outline in SC, 131 in TC, 110 in JP. Medium and Bold are struck at wght 600 and 780 instead of 500 and 700: at 480p a 20px serif hairline is half a pixel wide and dies in the first compression pass, and +100 / +80 puts enough ink back without touching advances or codepoints. Style names stay Medium and Bold; the actual grade is recorded in `NOTICE.md`. A `gasp` table forces grayscale antialiasing everywhere.
-
-**Screen rules.** 480p: Medium or Bold, at least 20px, 2px border; Regular is not meant for 480p. 720p: all three weights hold, Regular at least 24px, Medium and Bold at least 20px. Below 20px no serif survives.
-
-Line height stays 1.62 em (typo 880/−240/500), punctuation stays full-width, no characters were removed.
-
-Licensed under SIL OFL 1.1. Upstream is Noto Serif CJK; the `Noto` trademark is not used.
-read. *A pillow song for long reading* uses song as both a near-homophone of 宋 and the English word.
 
 **What 1.2 changed.** The SC cut is rebuilt from the full Noto Serif CJK SC master: 44,777 codepoints, 2,057 Extension-B characters, 65,535 glyphs, instead of the 30,928-codepoint Google Fonts subset. Figures are now tabular — 0–9 share one advance and are optically centred (570 / 590 / 610 units for Regular / Medium / Bold), so timecodes and table columns line up. Full-width punctuation stays the default; the `halt` feature is kept for anyone who wants half-width.
 
