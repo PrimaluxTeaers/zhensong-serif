@@ -90,3 +90,14 @@ SIL Open Font License 1.1。上游为 Noto Serif CJK（Adobe + Google），商�
 Line height stays 1.62 em (typo 880/−240/500), punctuation stays full-width, no characters were removed.
 
 Licensed under SIL OFL 1.1. Upstream is Noto Serif CJK; the `Noto` trademark is not used.
+read. *A pillow song for long reading* uses song as both a near-homophone of 宋 and the English word.
+
+**What 1.2 changed.** The SC cut is rebuilt from the full Noto Serif CJK SC master: 44,777 codepoints, 2,057 Extension-B characters, 65,535 glyphs, instead of the 30,928-codepoint Google Fonts subset. Figures are now tabular — 0–9 share one advance and are optically centred (570 / 590 / 610 units for Regular / Medium / Bold), so timecodes and table columns line up. Full-width punctuation stays the default; the `halt` feature is kept for anyone who wants half-width.
+
+**What 1.1 changed.** TC and JP cuts were added, each defaulting to its own regional glyphs — the same 骨 is a 117-point outline in SC, 131 in TC, 110 in JP. Medium and Bold are struck at wght 600 and 780 instead of 500 and 700: at 480p a 20px serif hairline is half a pixel wide and dies in the first compression pass, and +100 / +80 puts enough ink back without touching advances or codepoints. Style names stay Medium and Bold; the actual grade is recorded in `NOTICE.md`. A `gasp` table forces grayscale antialiasing everywhere.
+
+**Screen rules.** 480p: Medium or Bold, at least 20px, 2px border; Regular is not meant for 480p. 720p: all three weights hold, Regular at least 24px, Medium and Bold at least 20px. Below 20px no serif survives.
+
+Line height stays 1.62 em (typo 880/−240/500), punctuation stays full-width, no characters were removed.
+
+Licensed under SIL OFL 1.1. Upstream is Noto Serif CJK; the `Noto` trademark is not used.

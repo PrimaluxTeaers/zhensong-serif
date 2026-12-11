@@ -24,3 +24,11 @@
 ## 上游许可
 
 SIL Open Font License 1.1，全文见 `OFL.txt`。本衍生字体同样以 OFL 1.1 发布。
+nSongSC-Regular`、`ZhenSongTC-Bold` 等。
+8. **移除可变表**：`fvar`、`gvar`、`avar`、`HVAR`、`MVAR`、`STAT` 均不保留。
+
+除数字平移与度量外没有改动字形结构；SC 相对 1.1 因换全量母版而增加码位，TC / JP 未增删字符。
+
+## 上游许可
+
+SIL Open Font License 1.1，全文见 `OFL.txt`。本衍生字体同样以 OFL 1.1 发布。
